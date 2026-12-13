@@ -1,4 +1,4 @@
-import { cp, mkdir, readFile, writeFile } from 'node:fs/promises'
+import { constants, copyFile, mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
 
@@ -23,9 +23,17 @@ for (const route of routes) {
 
 // Merge the static homepage with the Vite output, rejecting asset collisions.
 const studio = resolve(root, 'studio')
-await cp(studio, dist, {
-  recursive: true, force: false, errorOnExist: true,
-  filter: src => src !== resolve(studio, 'index.html')
-})
-await writeFile(index, await readFile(resolve(studio, 'index.html')))
+async function publishFiles(source, target) {
+  await mkdir(target, { recursive: true })
+  for (const entry of await readdir(source, { withFileTypes: true })) {
+    const from = resolve(source, entry.name)
+    const to = resolve(target, entry.name)
+    if (entry.isDirectory()) await publishFiles(from, to)
+    else if (entry.isFile() && to !== index) {
+      await copyFile(from, to, constants.COPYFILE_EXCL)
+    }
+  }
+}
+await publishFiles(studio, dist)
+await copyFile(resolve(studio, 'index.html'), index)
 
