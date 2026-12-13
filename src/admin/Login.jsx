@@ -30,7 +30,7 @@ export default function Login() {
             {/* Left pane: editorial title block */}
             <div className="hidden md:flex flex-col justify-between w-[42%] border-r border-ink/12 bg-paperdeep/50 p-12">
                 <Link
-                    to="/"
+                    reloadDocument to="/"
                     className="font-display text-[24px] leading-none tracking-tightest text-ink hover:text-ember transition-colors"
                 >
                     Berix
@@ -60,7 +60,7 @@ export default function Login() {
             <div className="flex-1 flex items-center justify-center p-6 md:p-12">
                 <form onSubmit={handleLogin} className="w-full max-w-sm">
                     <div className="md:hidden mb-12 text-center">
-                        <Link to="/" className="font-display text-[22px] tracking-tightest">
+                        <Link reloadDocument to="/" className="font-display text-[22px] tracking-tightest">
                             Berix<span className="italic font-light text-ember"> Systems</span>
                         </Link>
                         <div className="mt-3 font-mono text-[10px] uppercase tracking-[0.24em] text-inkmute">

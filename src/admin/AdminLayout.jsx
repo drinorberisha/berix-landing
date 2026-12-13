@@ -77,7 +77,7 @@ export default function AdminLayout() {
     const SidebarBody = () => (
         <>
             <div className="px-6 pt-8 pb-7 flex items-start justify-between gap-3">
-                <Link to="/" className="block min-w-0">
+                <Link reloadDocument to="/" className="block min-w-0">
                     <div className="font-display text-[24px] sm:text-[26px] leading-none tracking-tightest text-ink truncate">
                         Berix
                         <span className="font-display italic font-light text-ember"> Systems</span>
@@ -124,7 +124,7 @@ export default function AdminLayout() {
 
             <div className="mt-auto border-t border-ink/12 p-6 space-y-4">
                 <Link
-                    to="/"
+                    reloadDocument to="/"
                     className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.22em] text-inkmute hover:text-ink transition-colors"
                 >
                     <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={2} /> Public site

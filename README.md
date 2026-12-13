@@ -1,7 +1,12 @@
 # BERIX website
 
-React and Vite landing page with case-study motion films, optional interactive 3D,
-and a separate Supabase-backed admin area.
+The static company homepage is in `studio/`. The Vite app serves motion studies and
+the Supabase-backed admin routes. To preview the integrated release, use
+`npm run build` followed by `npm run preview`. For a homepage-only preview use
+`python -m http.server 8000 --bind 127.0.0.1 --directory studio`.
+
+The `studio/` directory mirrors the release files from the separate website
+source repository. Keep source-only film production files out of the web root.
 
 ## Local development
 
@@ -25,7 +30,7 @@ npm run preview
 ## Publishing
 
 Pushing `main` triggers `.github/workflows/deploy.yml` and publishes `dist` to
-GitHub Pages at https://berixsystems.com/. The workflow also creates the SPA
+GitHub Pages at https://berixsystems.com/. The build script also creates the SPA
 fallback for direct routes such as `/motion-studies` and `/admin/login`.
 
 Configure these repository Actions secrets before deploying:
