@@ -198,17 +198,6 @@ addEventListener('hashchange',serviceRoute);
 serviceRoute();
 
 
-const cases=all('.cases details');
-function activate(i){
-
- cases.forEach((d,k)=>d.open=i===k);
- window.dispatchEvent(new CustomEvent('berixcase',{detail:i}))
-}
-cases.forEach((d,i)=>d.querySelector('summary').addEventListener('click',e=>{
- e.preventDefault();if(d.open)d.open=false;else activate(i)
-}));
-function settle(){if(location.hash==='#work')activate(0)}
-window.addEventListener('hashchange',settle);
 all('.btn').forEach(btn=>{
  btn.addEventListener('pointermove',e=>{
   if(frozen)return;

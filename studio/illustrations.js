@@ -18,22 +18,23 @@
  }
  function run(el,draw){
   const ctx=el.getContext('2d');if(!ctx)return;
+  const stopped=()=>reduce()||el.hasAttribute('data-paused');
   const target=el.closest('article')||el.parentElement;
   let visible=false,start=0,t=0,x=0,y=0,u=0,v=0,focus=0,over=false,frame=null;
   function schedule(){if(frame===null&&visible&&!document.hidden&&!$('dialog[open]'))frame=requestAnimationFrame(render)}
   function render(ms){
    frame=null;
    if(!visible||document.hidden||$('dialog[open]'))return;
-   if(!reduce()&&ms-start<1000/42){schedule();return}
-   let d=Math.min(.06,(ms-start)*.001);if(!reduce())t+=d;start=ms;
+   if(!stopped()&&ms-start<1000/42){schedule();return}
+   let d=Math.min(.06,(ms-start)*.001);if(!stopped())t+=d;start=ms;
    u=mix(u,x,.115);v=mix(v,y,.115);focus=mix(focus,+over,.117);
    const w=el.width,h=el.height;g=ctx;
    g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);
    g.save();g.translate(w/2,h/2);
    g.lineJoin='round';g.lineCap='round';
-   draw(w,h,t,reduce()?0:u,reduce()?0:v,reduce()?0:focus);
+   draw(w,h,t,stopped()?0:u,stopped()?0:v,stopped()?0:focus);
    g.restore();
-   if(!reduce())schedule()
+   if(!stopped())schedule()
   }
   function fit(){
    const dpr=Math.min(devicePixelRatio||1,1.9);
@@ -45,6 +46,7 @@
   target.addEventListener('pointerleave',()=>{x=y=0;over=false});
   addEventListener('berixmotion',schedule);document.addEventListener('visibilitychange',schedule);
   new MutationObserver(schedule).observe(document.body,{subtree:true,attributeFilter:['open']});
+  if(el.id==='showcase')addEventListener('berixdiagram',schedule);
   allCanvases.push(schedule);fit();return schedule
  }
  function service(w,h,t,mx,my,hover,id){
@@ -249,10 +251,9 @@
  const showcase=$('#showcase');
  addEventListener('berixcase',e=>{
   if(view===e.detail)return;view=e.detail;startCase=performance.now();allCanvases.forEach(fn=>fn());
-  if(innerWidth<681&&showcase.getBoundingClientRect().top<-showcase.clientHeight*.5)showcase.scrollIntoView({block:'center',behavior:reduce()?'instant':'smooth'})
  });
  run(showcase,(w,h,t,mx,my)=>{
-  const ratio=Math.min(w,h)/486,stage=reduce()?1:clamp((performance.now()-startCase)/720);
+  const ratio=Math.min(w,h)/486,stage=reduce()||showcase.hasAttribute('data-paused')?1:clamp((performance.now()-startCase)/720);
   g.scale(ratio,ratio);
   for(let j=0;j<24;j++){
    const a=j*PI/12,r=216;stroke([[r*cos(a),r*sin(a)],[(r+5)*cos(a),(r+5)*sin(a)]],pale,.9,.21)
