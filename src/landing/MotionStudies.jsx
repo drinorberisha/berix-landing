@@ -8,50 +8,50 @@ const MotionStudyCanvas = lazy(() => import('./MotionStudyCanvas'));
 const STUDIES = [
     {
         id: 'payroll',
-        name: 'Contract Loom',
-        discipline: 'Integration',
-        shortName: 'Payroll',
+        name: "Payroll request R-042",
+        moments: [0.6, 4.9, 9.85, 11.72],
+        shortName: "Payroll",
         client: 'Global HR platform',
-        title: 'How one payroll API handles retries',
+        title: "What if a payroll request times out?",
         project: 'Integration across payroll providers',
-        description: 'A timeout can leave a payroll platform unsure whether a payment went through. Sending the request again needs to be safe.',
-        mechanism: 'The lanes carry records in different formats. The transparent frame brings matching fields into line. Watch the repeated record take a separate path back to the same result.',
-        material: 'The final record shows why the retry should produce only one payment.',
-        caption: 'A repeated payroll request returns to the first result.',
-        alt: 'Structured provider records converge through a transparent contract aperture into a consistent output stream.',
-        beats: ['Provider records', 'Contract alignment', 'Duplicate resolution', 'Isolated retry'],
+        description: "The payment might have gone through even if the reply never arrived. Watch what happens when the same request comes back.",
+        mechanism: "Both slips carry the reference R-042. The first passes through the press. The retry stops there while the amber signal points back to the recorded result.",
+        material: "The counter stays at one. The press illustrates how our integration prevents a repeat request from creating a second payment.",
+        caption: "Look for the matching references on the two slips.",
+        alt: "A payroll press stamps slip R-042 once. An identical reference arrives marked Retry and the payment counter stays at one.",
+        beats: ["Request arrives", "Payment recorded", "Same reference", "One payment"],
         stack: 'Python, FastAPI and Google Cloud',
     },
     {
         id: 'legal',
-        name: 'Citation Field',
-        discipline: 'Retrieval',
-        shortName: 'Legal retrieval',
+        name: "Clause 8.2",
+        moments: [1.12, 5.09, 8.48, 11.84],
+        shortName: "Legal search",
         client: 'Legal-tech B2B',
-        title: 'How a legal search leads back to a clause',
+        title: "From plain English to clause 8.2",
         project: 'Search across case law and contracts',
-        description: 'A search for “end the agreement early” should be able to find a termination clause, even when the exact words differ.',
-        mechanism: 'Each sheet represents part of a document. As the search narrows, the lines trace the selected passages to their original sources.',
-        material: 'A lawyer can open the document and check the surrounding language before citing it.',
-        caption: 'Each search result retains a link to its source.',
-        alt: 'A deep field of structured legal document fragments opens around selected passages, with fine citation paths connecting the results to their sources.',
-        beats: ['Indexed fragments', 'Lexical & semantic search', 'Relevant passages', 'Source connections'],
+        description: "A lawyer searches for “end the agreement early”. The relevant clause is filed under “Termination”.",
+        mechanism: "The archive opens at the matching section. The lens moves from the words in the result to the clause number in the original agreement.",
+        material: "The search combines exact word matches with meaning. A lawyer can read the surrounding terms before using the result.",
+        caption: "Follow the highlighted passage back to its source.",
+        alt: "An archive opens to a sample agreement. A brass magnifying glass passes over the highlighted termination clause and stops at section 8.2.",
+        beats: ["Search phrase", "Source opens", "Matching text", "Clause number"],
         stack: 'Pinecone, pgvector and LangChain',
     },
     {
         id: 'edge',
-        name: 'Signal Surface',
-        discipline: 'Streaming',
-        shortName: 'Edge detection',
+        name: "Event review",
+        moments: [0.8, 3.92, 7.36, 12.85],
+        shortName: "Monitoring",
         client: 'Fintech',
-        title: 'How an unusual event reaches an operator',
+        title: "One outlier in a live data stream",
         project: 'Monitoring financial events',
-        description: 'An unusual event needs attention while the rest of the stream keeps moving. Local scoring helps separate it for review.',
-        mechanism: 'Each thread carries incoming events past a check. A single event takes the highlighted path out of the stream and into the alert queue.',
-        material: 'The operator can investigate the flagged event without stopping the other checks.',
-        caption: 'A flagged event branches off for review.',
-        alt: 'Continuous signal filaments pass through a distributed scoring field as a distinct cherry anomaly separates into an independent alert route.',
-        beats: ['Continuous events', 'Local scoring', 'A distinct deviation', 'Traceable alert'],
+        description: "A financial platform checks events as they arrive. Watch the amber signal separate from the stream for an operator to review.",
+        mechanism: "Each pin represents part of an incoming signal. The scanner picks out an unusual reading and sends a marker to the review station.",
+        material: "The other pins keep moving. The operator can investigate the event while new data continues to arrive.",
+        caption: "The surrounding signals keep moving during review.",
+        alt: "A scanner passes over a moving field of metal pins. An amber outlier rises and a marker travels to a separate review socket.",
+        beats: ["Live stream", "Local check", "Outlier found", "Operator review"],
         stack: 'Kinesis, Kafka and ONNX',
     },
 ];
@@ -77,6 +77,20 @@ class SceneBoundary extends Component {
     render() { return this.state.failed ? null : this.props.children; }
 }
 
+function Chapters({ study, time, scrub, disabled }) {
+    const active = Math.max(0,study.moments.findLastIndex(t => t <= time + 0.025));
+    return (
+        <div className="ms-chapters" role="group" aria-label="Jump to a moment in the animation">
+            {study.beats.map((item, index) =>
+                <button type="button" key={item} disabled={disabled} aria-current={active === index ? 'step' : undefined}
+                    onClick={() => scrub({ target: { value: study.moments[index] } })}>
+                    {item}
+                </button>
+            )}
+        </div>
+    );
+}
+
 function InteractivePlayer({ study }) {
     const captureMode = new URLSearchParams(window.location.search).get('capture') === '1';
     const stage = useRef(null);
@@ -89,7 +103,7 @@ function InteractivePlayer({ study }) {
     const [failure, setFailure] = useState(false);
     const [posterFailure, setPosterFailure] = useState(false);
     const [time, setTime] = useState(0);
-    const [duration, setDuration] = useState(12);
+    const [duration, setDuration] = useState(16);
     const [seek, setSeek] = useState(null);
     const reducedMotion = useReducedMotion();
     const timelineId = useId();
@@ -139,18 +153,18 @@ function InteractivePlayer({ study }) {
     return (
         <figure className="ms-film" aria-label={`${study.name} interactive scene study`}>
             <div className="ms-stage" ref={stage}>
-                {!posterFailure && <img className={`ms-poster${ready && mountScene ? ' ms-poster-covered' : ''}`} src={`/motion-studies/${study.id}.webp`} alt={study.alt} width="1600" height="900" loading="lazy" onError={() => setPosterFailure(true)} />}
+                {!posterFailure && <img className={`ms-poster${ready && mountScene ? ' ms-poster-covered' : ''}`} src={`/motion-studies/${study.id}.webp?v=mechanisms1`} alt={study.alt} width="1200" height="750" loading="lazy" onError={() => setPosterFailure(true)} />}
                 {posterFailure && !ready && <div className="ms-still-fallback"><span>{study.name}</span><p>{study.caption}</p></div>}
                 {mountScene && (
                     <SceneBoundary onFailure={() => setFailure(true)}>
                         <Suspense fallback={null}>
-                            <MotionStudyCanvas modelUrl={`/motion-studies/${study.id}.glb`} playing={playing} seek={seek} onReady={onReady} onProgress={setTime} captureMode={captureMode} />
+                            <MotionStudyCanvas studyId={study.id} playing={playing} seek={seek} onReady={onReady} onProgress={setTime} captureMode={captureMode} />
                         </Suspense>
                     </SceneBoundary>
                 )}
                 {mountScene && !ready && <div className="ms-scene-status" role="status">Opening the 3D study…</div>}
                 {!mountScene && !failure && reducedMotion && <button className="ms-stage-play" type="button" onClick={playOrPause}><Play size={17} aria-hidden="true" /> Explore the 3D study</button>}
-                {failure && <div className="ms-scene-status ms-scene-failed" role="status">The interactive scene could not load. The still view and concept description remain available.</div>}
+                {failure && <div className="ms-scene-status ms-scene-failed" role="status">3D is unavailable here. Choose Film to watch the same animation.</div>}
             </div>
             <figcaption className="ms-film-caption">
                 <div className="ms-film-caption-copy"><span>{study.name}</span><p>{study.caption}</p></div>
@@ -164,7 +178,7 @@ function InteractivePlayer({ study }) {
                 <input id={timelineId} type="range" min="0" max={Math.max(0.1, duration - 0.01)} step="0.05" value={Math.min(time, duration - 0.01)} onChange={scrub} disabled={failure} aria-valuetext={`${time.toFixed(1)} of ${duration.toFixed(0)} seconds`} />
                 <span aria-hidden="true">{String(Math.floor(time)).padStart(2, '0')} / {duration.toFixed(0)} s</span>
             </div>
-            <ol className="ms-story-beats" aria-label="What the scene reveals">{study.beats.map((item, index) => <li key={item}><span>{String(index + 1).padStart(2, '0')}</span>{item}</li>)}</ol>
+            <Chapters study={study} time={time} scrub={scrub} disabled={failure} />
         </figure>
     );
 }
@@ -182,7 +196,7 @@ function FilmPlayer({ study }) {
     const [posterFailure, setPosterFailure] = useState(false);
     const [blocked, setBlocked] = useState(false);
     const [time, setTime] = useState(0);
-    const [duration, setDuration] = useState(12);
+    const [duration, setDuration] = useState(16);
     const timelineId = useId();
 
     useEffect(() => {
@@ -197,7 +211,7 @@ function FilmPlayer({ study }) {
         function loadSource() {
             if (sourceLoaded || !mounted || unavailable) return;
             sourceLoaded = true;
-            video.src = `/motion-studies/${study.id}.mp4`;
+            video.src = `/motion-studies/${study.id}.mp4?v=mechanisms1`;
             video.load();
         }
 
@@ -290,15 +304,15 @@ function FilmPlayer({ study }) {
     return (
         <figure className="ms-film" aria-label={`${study.name} motion study`}>
             <div className="ms-stage" ref={stage}>
-                {!posterFailure && <img className={`ms-poster${ready ? ' ms-poster-covered' : ''}`} src={`/motion-studies/${study.id}.webp`} alt={study.alt} width="960" height="600" loading="lazy" onError={() => setPosterFailure(true)} />}
+                {!posterFailure && <img className={`ms-poster${ready ? ' ms-poster-covered' : ''}`} src={`/motion-studies/${study.id}.webp?v=mechanisms1`} alt={study.alt} width="1200" height="750" loading="lazy" onError={() => setPosterFailure(true)} />}
                 {posterFailure && !ready && <div className="ms-still-fallback"><span>{study.name}</span><p>{study.caption}</p></div>}
-                <video ref={player} className={`ms-video${ready ? ' ms-video-ready' : ''}`} width="960" height="600" preload="none" muted playsInline loop aria-hidden="true" onLoadedMetadata={metadata} onLoadedData={() => setReady(true)} onPlay={() => { setPlaying(true); setBlocked(false); }} onPause={() => setPlaying(false)} onTimeUpdate={() => { if (intent.current !== 'pause') setTime(player.current.currentTime); }} />
+                <video ref={player} className={`ms-video${ready ? ' ms-video-ready' : ''}`} width="1200" height="750" preload="none" muted playsInline loop aria-hidden="true" onLoadedMetadata={metadata} onLoadedData={() => setReady(true)} onPlay={() => { setPlaying(true); setBlocked(false); }} onPause={() => setPlaying(false)} onTimeUpdate={() => { if (intent.current !== 'pause') setTime(player.current.currentTime); }} />
                 {failed && <div className="ms-scene-status" role="status">{posterFailure ? 'The film and still view could not load. Explore 3D and the concept description remain available.' : 'The film could not load. The still view and Explore 3D remain available.'}</div>}
                 {blocked && !failed && <div className="ms-scene-status" role="status">Press Play study to start the film.</div>}
             </div>
             <figcaption className="ms-film-caption"><div className="ms-film-caption-copy"><span>{study.name}</span><p>{study.caption}</p></div><div className="ms-player-controls" role="group" aria-label={`${study.name} playback`}><button type="button" onClick={toggle} disabled={failed} aria-label={`${playing ? 'Pause' : 'Play'} study: ${study.name}`}>{playing ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}{playing ? 'Pause' : 'Play'} study</button><button type="button" onClick={replay} disabled={failed} aria-label={`Replay study: ${study.name}`}><RotateCcw size={15} aria-hidden="true" />Replay</button></div></figcaption>
             <div className="ms-timeline"><label htmlFor={timelineId} className="ms-visually-hidden">Explore the {study.name} timeline</label><input id={timelineId} type="range" min="0" max={Math.max(0.1, duration - 0.01)} step="0.05" value={Math.min(time, duration - 0.01)} onChange={scrub} disabled={failed} aria-valuetext={`${time.toFixed(1)} of ${duration.toFixed(0)} seconds`} /><span aria-hidden="true">{String(Math.floor(time)).padStart(2, '0')} / {duration.toFixed(0)} s</span></div>
-            <ol className="ms-story-beats" aria-label="What the scene reveals">{study.beats.map((item, index) => <li key={item}><span>{String(index + 1).padStart(2, '0')}</span>{item}</li>)}</ol>
+            <Chapters study={study} time={time} scrub={scrub} disabled={failed} />
         </figure>
     );
 }
@@ -308,7 +322,7 @@ function StudyPlayer({ study }) {
     const [presentation, setPresentation] = useState(captureMode ? '3d' : 'film');
     return (
         <div className="ms-presentation">
-            {!captureMode && <div className="ms-presentation-switch" role="group" aria-label="Study presentation"><button type="button" aria-pressed={presentation === 'film'} onClick={() => setPresentation('film')}>Film</button><button type="button" aria-pressed={presentation === '3d'} onClick={() => setPresentation('3d')}>Explore 3D</button>{presentation === '3d' && <span>Drag or zoom to inspect.</span>}</div>}
+            {!captureMode && <div className="ms-presentation-switch" role="group" aria-label="Study presentation"><button type="button" aria-pressed={presentation === 'film'} onClick={() => setPresentation('film')}>Film</button><button type="button" aria-pressed={presentation === '3d'} onClick={() => setPresentation('3d')}>Explore 3D</button>{presentation === '3d' && <span>Drag to rotate.</span>}</div>}
             {presentation === '3d' ? <InteractivePlayer study={study} /> : <FilmPlayer study={study} />}
         </div>
     );
@@ -371,25 +385,27 @@ export default function MotionStudies() {
             <a href="#motion-studies-main" className="berix-skip-link">Skip to the studies</a>
             <header className="ms-header">
                 <a href="/" className="berix-wordmark" aria-label="Berix Systems home"><img src="/assets/mark.svg" width="36" height="40" alt="" /><span>Berix<br />Systems</span></a>
-                <span>Engineering in motion</span>
-                <a className="ms-home-link" href="/"><ArrowLeft size={15} aria-hidden="true" /> Back to Berix Systems</a>
+                <a className="ms-home-link" href="/#work"><ArrowLeft size={15} aria-hidden="true" /> Back to selected work</a>
             </header>
             <main id="motion-studies-main" className="ms-main" tabIndex={-1}>
-                <div className="ms-intro">
+                <div className="ms-index">
                     <h1>Inside the <span>software</span></h1>
-                    <p className="ms-intro-text">Follow a payment, a search query or a financial event through a system we built. Each animation illustrates the process using sample data.</p>
+                    <div className="ms-study-tabs" role="tablist" aria-label="Explore the three motion studies">{STUDIES.map((item, index) => <button ref={(element) => { tabs.current[index] = element; }} type="button" key={item.id} id={`${id}-tab-${item.id}`} role="tab" aria-controls={`${id}-panel`} aria-selected={active === index} tabIndex={active === index ? 0 : -1} onKeyDown={(event) => navigateStudies(event, index, tabs, setActive)} onClick={() => setActive(index)}><span><strong>{item.shortName}</strong></span></button>)}</div>
                 </div>
-                <div className="ms-study-tabs" role="tablist" aria-label="Explore the three motion studies">{STUDIES.map((item, index) => <button ref={(element) => { tabs.current[index] = element; }} type="button" key={item.id} id={`${id}-tab-${item.id}`} role="tab" aria-controls={`${id}-panel`} aria-selected={active === index} tabIndex={active === index ? 0 : -1} onKeyDown={(event) => navigateStudies(event, index, tabs, setActive)} onClick={() => setActive(index)}><span><strong>{item.shortName}</strong></span></button>)}</div>
                 <section className="ms-study-panel" id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-tab-${study.id}`} tabIndex={0}>
-                    <div className="ms-study-heading"><p>{study.client}</p><h2>{study.title}</h2><p className="ms-study-description">{study.description}</p></div>
+                    <div className="ms-study-heading">
+                        <h2>{study.title}</h2>
+                        <p className="ms-study-description">{study.description}</p>
+                        <p className="ms-example">Illustration with sample data</p>
+                    </div>
                     <StudyPlayer key={study.id} study={study} />
                     <div className="ms-context">
-                        <div className="ms-concept-description"><h3>What to look for</h3><p>{study.mechanism}</p><p>{study.material}</p></div>
+                        <div className="ms-concept-description"><h3>How to read the animation</h3><p>{study.mechanism}</p><p>{study.material}</p></div>
                         <div className="ms-project-evidence"><h3>{study.project}</h3><p className="ms-project-meta">{study.stack}</p></div>
                     </div>
                 </section>
             </main>
-            <footer className="ms-footer"><span>Berix Systems</span><a href="/#work">Back to selected work</a></footer>
+            <footer className="ms-footer"><span>Berix Systems</span><a href="/#contact">Start a project</a></footer>
         </div>
     );
 }
