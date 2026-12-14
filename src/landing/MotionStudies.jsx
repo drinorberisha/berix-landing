@@ -8,60 +8,51 @@ const MotionStudyCanvas = lazy(() => import('./MotionStudyCanvas'));
 const STUDIES = [
     {
         id: 'payroll',
-        number: '01',
         name: 'Contract Loom',
         discipline: 'Integration',
         shortName: 'Payroll',
         client: 'Global HR platform',
-        title: 'One contract. Many systems.',
-        project: 'Payroll integration across 20+ jurisdictions',
-        description: 'Different providers, record structures, and failure modes resolve into one dependable API.',
-        mechanism: 'Records arrive through distinct lanes. Fields align to a common contract, duplicates resolve into one result, and retries take a separate path while the system keeps moving.',
-        material: 'A translucent contract aperture, olive alignment rails, and a cherry trace through the active record.',
-        caption: 'Different records enter. One consistent contract emerges.',
+        title: 'How one payroll API handles retries',
+        project: 'Integration across payroll providers',
+        description: 'A timeout can leave a payroll platform unsure whether a payment went through. Sending the request again needs to be safe.',
+        mechanism: 'The lanes carry records in different formats. The transparent frame brings matching fields into line. Watch the repeated record take a separate path back to the same result.',
+        material: 'The final record shows why the retry should produce only one payment.',
+        caption: 'A repeated payroll request returns to the first result.',
         alt: 'Structured provider records converge through a transparent contract aperture into a consistent output stream.',
         beats: ['Provider records', 'Contract alignment', 'Duplicate resolution', 'Isolated retry'],
-        outcomes: [['20+', 'Countries live'], ['4 ms', 'p50 latency'], ['99.99%', 'API availability']],
-        stack: 'Python · FastAPI · GCP',
-        year: '2024',
+        stack: 'Python, FastAPI and Google Cloud',
     },
     {
         id: 'legal',
-        number: '02',
         name: 'Citation Field',
         discipline: 'Retrieval',
         shortName: 'Legal retrieval',
         client: 'Legal-tech B2B',
-        title: 'Find the passage. Keep its source.',
-        project: 'Vector search for case law & contracts',
-        description: 'A query moves through a dense legal corpus and reveals relevant passages with their provenance intact.',
-        mechanism: 'Document fragments form a spatial index. Lexical matches and semantic neighborhoods converge into an ordered set of passages, with visible connections back to the source material.',
-        material: 'Thin ivory excerpts, dark paragraph structures, selective glass, and cherry citation paths.',
-        caption: 'A field of information becomes a small set of traceable passages.',
+        title: 'How a legal search leads back to a clause',
+        project: 'Search across case law and contracts',
+        description: 'A search for “end the agreement early” should be able to find a termination clause, even when the exact words differ.',
+        mechanism: 'Each sheet represents part of a document. As the search narrows, the lines trace the selected passages to their original sources.',
+        material: 'A lawyer can open the document and check the surrounding language before citing it.',
+        caption: 'Each search result retains a link to its source.',
         alt: 'A deep field of structured legal document fragments opens around selected passages, with fine citation paths connecting the results to their sources.',
         beats: ['Indexed fragments', 'Lexical & semantic search', 'Relevant passages', 'Source connections'],
-        outcomes: [['12 ms', 'Average query'], ['99.9%', 'Recall@10'], ['4M+', 'Documents indexed']],
-        stack: 'Pinecone · pgvector · LangChain',
-        year: '2025',
+        stack: 'Pinecone, pgvector and LangChain',
     },
     {
         id: 'edge',
-        number: '03',
         name: 'Signal Surface',
         discipline: 'Streaming',
         shortName: 'Edge detection',
         client: 'Fintech',
-        title: 'See the deviation. Keep the flow.',
-        project: 'Real-time anomaly detection at the edge',
-        description: 'A continuous market-data stream meets local scoring. One abnormal sequence separates from the flow.',
-        mechanism: 'Signals travel through distributed scoring cells. A local cell detects a distinct deviation and sends it along an independent alert route; the rest of the field continues to operate.',
-        material: 'Fine signal filaments, small inspection windows, and a cherry deviation with a distinct shape.',
-        caption: 'A local decision becomes visible without interrupting the system.',
+        title: 'How an unusual event reaches an operator',
+        project: 'Monitoring financial events',
+        description: 'An unusual event needs attention while the rest of the stream keeps moving. Local scoring helps separate it for review.',
+        mechanism: 'Each thread carries incoming events past a check. A single event takes the highlighted path out of the stream and into the alert queue.',
+        material: 'The operator can investigate the flagged event without stopping the other checks.',
+        caption: 'A flagged event branches off for review.',
         alt: 'Continuous signal filaments pass through a distributed scoring field as a distinct cherry anomaly separates into an independent alert route.',
         beats: ['Continuous events', 'Local scoring', 'A distinct deviation', 'Traceable alert'],
-        outcomes: [['<1 ms', 'Edge latency'], ['128', 'Edge nodes'], ['24/7', 'In production']],
-        stack: 'Kinesis · Kafka · ONNX',
-        year: '2025',
+        stack: 'Kinesis, Kafka and ONNX',
     },
 ];
 
@@ -352,9 +343,7 @@ export function CaseStudyShowcase() {
                     <p className="ms-showcase-client">{study.client}</p>
                     <h3>{study.project}</h3>
                     <p className="ms-showcase-brief">{study.description}</p>
-                    <p className="ms-showcase-stack">{study.year} · {study.stack}</p>
-                    <dl className="ms-outcomes">{study.outcomes.map(([value, label]) => <div key={label}><dt>{value}</dt><dd>{label}</dd></div>)}</dl>
-                    <p className="ms-outcomes-note">Reported project outcomes. The film illustrates the engineering process.</p>
+                    <p className="ms-showcase-stack">{study.stack}</p>
                     <a className="ms-showcase-detail" href={`/motion-studies?study=${study.id}`}>Explore the motion study <ArrowUpRight size={15} aria-hidden="true" /></a>
                 </aside>
             </div>
@@ -370,32 +359,37 @@ export default function MotionStudies() {
     const tabs = useRef([]);
     const id = useId();
     const study = STUDIES[active];
+    useEffect(() => {
+        const url = new URL(window.location.href);
+        if (url.searchParams.get('study') === study.id) return;
+        url.searchParams.set('study', study.id);
+        window.history.replaceState(window.history.state, '', url);
+    }, [study.id]);
 
     return (
         <div className="berix-site ms-page" data-theme="light">
             <a href="#motion-studies-main" className="berix-skip-link">Skip to the studies</a>
             <header className="ms-header">
-                <a href="/" className="berix-wordmark" aria-label="BERIX home">BERIX</a>
+                <a href="/" className="berix-wordmark" aria-label="Berix Systems home"><img src="/assets/mark.svg" width="36" height="40" alt="" /><span>Berix<br />Systems</span></a>
                 <span>Engineering in motion</span>
-                <a className="ms-home-link" href="/"><ArrowLeft size={15} aria-hidden="true" /> Back to the landing page</a>
+                <a className="ms-home-link" href="/"><ArrowLeft size={15} aria-hidden="true" /> Back to Berix Systems</a>
             </header>
             <main id="motion-studies-main" className="ms-main" tabIndex={-1}>
                 <div className="ms-intro">
-                    <p className="ms-kicker">Concept studies</p>
-                    <h1>Engineering, <span>made visible.</span></h1>
-                    <p className="ms-intro-text">Three visual studies of the systems BERIX builds: integration, retrieval, and decisions at the edge.</p>
+                    <h1>Inside the <span>software</span></h1>
+                    <p className="ms-intro-text">Follow a payment, a search query or a financial event through a system we built. Each animation illustrates the process using sample data.</p>
                 </div>
-                <div className="ms-study-tabs" role="tablist" aria-label="Explore the three motion studies">{STUDIES.map((item, index) => <button ref={(element) => { tabs.current[index] = element; }} type="button" key={item.id} id={`${id}-tab-${item.id}`} role="tab" aria-controls={`${id}-panel`} aria-selected={active === index} tabIndex={active === index ? 0 : -1} onKeyDown={(event) => navigateStudies(event, index, tabs, setActive)} onClick={() => setActive(index)}><span className="ms-tab-number">{item.number}</span><span><strong>{item.name}</strong><small>{item.discipline}</small></span><ArrowUpRight size={18} aria-hidden="true" /></button>)}</div>
+                <div className="ms-study-tabs" role="tablist" aria-label="Explore the three motion studies">{STUDIES.map((item, index) => <button ref={(element) => { tabs.current[index] = element; }} type="button" key={item.id} id={`${id}-tab-${item.id}`} role="tab" aria-controls={`${id}-panel`} aria-selected={active === index} tabIndex={active === index ? 0 : -1} onKeyDown={(event) => navigateStudies(event, index, tabs, setActive)} onClick={() => setActive(index)}><span><strong>{item.shortName}</strong></span></button>)}</div>
                 <section className="ms-study-panel" id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-tab-${study.id}`} tabIndex={0}>
                     <div className="ms-study-heading"><p>{study.client}</p><h2>{study.title}</h2><p className="ms-study-description">{study.description}</p></div>
                     <StudyPlayer key={study.id} study={study} />
                     <div className="ms-context">
-                        <div className="ms-concept-description"><h3>The visual mechanism</h3><p>{study.mechanism}</p><p>{study.material}</p></div>
-                        <div className="ms-project-evidence"><h3>{study.project}</h3><p className="ms-project-meta">{study.year} · {study.stack}</p><dl className="ms-outcomes">{study.outcomes.map(([value, label]) => <div key={label}><dt>{value}</dt><dd>{label}</dd></div>)}</dl><p className="ms-outcomes-note">Reported project outcomes from the BERIX website. The scene illustrates the engineering process; it is not a timing simulation.</p></div>
+                        <div className="ms-concept-description"><h3>What to look for</h3><p>{study.mechanism}</p><p>{study.material}</p></div>
+                        <div className="ms-project-evidence"><h3>{study.project}</h3><p className="ms-project-meta">{study.stack}</p></div>
                     </div>
                 </section>
             </main>
-            <footer className="ms-footer"><span>BERIX · Original motion studies</span><a href="https://berixsystems.com/#work" target="_blank" rel="noreferrer">Read the selected work <ArrowUpRight size={14} aria-hidden="true" /></a></footer>
+            <footer className="ms-footer"><span>Berix Systems</span><a href="/#work">Back to selected work</a></footer>
         </div>
     );
 }

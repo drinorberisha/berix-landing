@@ -28,7 +28,7 @@ function showUnit(i){
  <path d="M${x} 3v38m0 10v37M${x} 45h58M3 31h24v-5M27 16V3"/>
  <g stroke-width="1" fill="#d6d4c7"><path d="M${x+14} 7h36v28h-36zM${x+42} 7v28M${x+42} 21h8"/><path d="M9 69h32v13H9zM12 77h26M19 54h15v8H19z"/><circle cx="${x/2+12}" cy="24" r="10"/>
  ${beds===2?`<path d="M${x+14} 52h36v28h-36zM${x+42} 52v28"/>`:`<path d="M${x+14} 52h9v25h-9zM${x+23} 68h24v9h-24z"/>`}</g></svg>
- <div><b>Unit ${id}</b><p>${size} m² · ${beds} bed${beds===2?'s':''}<br>${view} view<br>Sample layout</p></div>`;
+ <div><b>Unit ${id}</b><p>${size} m², ${beds} bed${beds===2?'s':''}<br>${view} view<br>Sample layout</p></div>`;
  all('#unitlist button').forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
 }
 function choose(f){
@@ -44,7 +44,7 @@ function choose(f){
  $('#unitlist').replaceChildren();
  samples[f-1].forEach((status,i)=>{
   const b=document.createElement('button');const u=getUnit(i);
-  b.innerHTML='Unit '+u.id+'<span>'+u.size+' m² · '+u.status+'</span>';
+  b.innerHTML='Unit '+u.id+'<span>'+u.size+' m², '+u.status+'</span>';
   b.onclick=()=>showUnit(i);$('#unitlist').append(b);
  });
  showUnit(Math.max(0,samples[f-1].indexOf('Available')));
@@ -103,7 +103,7 @@ form.onsubmit=e=>{
 $('#copy').onclick=async()=>{
  if(!form.reportValidity())return;
  const d=draft(),text=d.subject+'\n\n'+d.body;
- try{await navigator.clipboard.writeText(text);$('#feedback').textContent='Brief copied. Send it to hello@berixsystems.com.'}
+ try{await navigator.clipboard.writeText(text);$('#feedback').textContent='Your brief is ready to paste into an email to hello@berixsystems.com.'}
  catch{const t=document.createElement('textarea');t.value=text;$('#feedback').replaceChildren('Select and copy the text below.',t);t.focus();t.select()}
 };
 addEventListener('hashchange',route);

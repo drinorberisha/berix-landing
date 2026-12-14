@@ -7,7 +7,6 @@
 .ms-home-link:hover { color: var(--b-cherry); }
 .ms-main { max-width: 1680px; margin-inline: auto; padding: 40px var(--b-gutter) 80px; }
 .ms-intro { max-width: 1230px; }
-.ms-kicker { color: var(--b-cherry); font-size: 12px; font-weight: 500; margin-bottom: 16px !important; }
 .ms-intro h1 { font-size: clamp(48px, 5.6vw, 88px); line-height: 1.04; letter-spacing: -.06em; font-weight: 450; }
 .ms-intro h1 > span { color: var(--b-olive); }
 .ms-intro-text { max-width: 650px; margin-top: 19px !important; color: var(--b-muted); font-size: clamp(14px, 1.2vw, 17px); line-height: 1.65; }
@@ -16,10 +15,7 @@
 .ms-study-tabs > button + button { border-left: 1px solid var(--b-line); }
 .ms-study-tabs > button[aria-selected='true'] { background: var(--b-stone); }
 .ms-study-tabs > button:hover { background: var(--b-stone); }
-.ms-tab-number { font-size: 11px; font-variant-numeric: tabular-nums; color: var(--b-muted); align-self: flex-start; padding-top: 5px; }
 .ms-study-tabs strong { font-weight: 500; display: block; font-size: clamp(17px, 1.9vw, 25px); letter-spacing: -.035em; }
-.ms-study-tabs small { display: block; font-size: 11px; color: var(--b-muted); margin-top: 3px; }
-.ms-study-tabs svg { margin-left: auto; color: var(--b-muted); }
 .ms-study-tabs > button[aria-selected='true'] svg { color: var(--b-cherry); }
 .ms-study-panel { margin-top: 28px; }
 .ms-study-panel:focus { outline: none; }
@@ -69,10 +65,6 @@
 .ms-concept-description p { margin-top: 18px; color: var(--b-muted); font-size: 14px; line-height: 1.8; }
 .ms-concept-description p + p { font-size: 12px; }
 .ms-project-meta { color: var(--b-muted); font-size: 11px; margin-top: 11px !important; }
-.ms-outcomes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 25px 0 0; }
-.ms-outcomes dt { color: var(--b-olive); font-size: clamp(28px, 3.2vw, 44px); font-weight: 450; line-height: 1.2; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
-.ms-outcomes dd { margin: 8px 0 0; color: var(--b-muted); font-size: 11px; }
-.ms-outcomes-note { color: var(--b-muted); font-size: 10px; line-height: 1.6; max-width: 480px; margin-top: 24px !important; }
 .ms-footer { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-inline: var(--b-gutter); border-top: 1px solid var(--b-line); padding-block: 28px 34px; color: var(--b-muted); font-size: 11px; }
 .ms-footer > a { display: inline-flex; align-items: center; gap: 9px; }
 .ms-footer > a:hover { color: var(--b-cherry); }
@@ -110,9 +102,7 @@
   .ms-main { padding-top: 44px; }
   .ms-study-tabs > button { padding: 19px 16px; gap: 10px; }
   .ms-study-tabs strong { font-size: 19px; }
-  .ms-study-tabs svg { width: 14px; }
   .ms-context { gap: 40px; }
-  .ms-outcomes { gap: 16px; }
   .ms-story-beats { gap: 12px; }
   .ms-showcase-layout { grid-template-columns: minmax(0, 1.5fr) minmax(245px, 1fr); gap: 26px; }
   .ms-showcase-aside { padding-bottom: 30px; }
@@ -140,15 +130,11 @@
   .ms-home-link { max-width: 155px; justify-content: flex-end; text-align: right; font-size: 10px; gap: 8px; }
   .ms-header .berix-wordmark { font-size: 28px; }
   .ms-main { padding-top: 35px; padding-bottom: 50px; }
-  .ms-kicker { margin-bottom: 16px !important; font-size: 11px; }
   .ms-intro h1 { font-size: clamp(50px, 11.8vw, 70px); }
   .ms-intro-text { font-size: 14px; margin-top: 22px !important; }
   .ms-study-tabs { margin-top: 34px; }
   .ms-study-tabs > button { display: block; padding: 13px 10px; min-height: 103px; }
-  .ms-tab-number { display: block; padding-top: 0; margin-bottom: 8px; font-size: 9px; }
   .ms-study-tabs strong { font-size: 15px; line-height: 1.2; min-height: 36px; letter-spacing: -.03em; }
-  .ms-study-tabs small { font-size: 9px; margin-top: 7px; }
-  .ms-study-tabs svg { display: none; }
   .ms-study-panel { margin-top: 28px; }
   .ms-study-heading { margin-bottom: 22px; }
   .ms-study-heading > p:first-child { font-size: 11px; margin-bottom: 10px; }
@@ -165,10 +151,6 @@
   .ms-context { grid-template-columns: minmax(0, 1fr); margin-top: 36px; padding-top: 25px; gap: 32px; }
   .ms-context h3 { font-size: 17px; }
   .ms-concept-description p { font-size: 13px; margin-top: 14px; }
-  .ms-outcomes { margin-top: 21px; }
-  .ms-outcomes dt, .ms-showcase-aside .ms-outcomes dt { font-size: clamp(26px, 8vw, 31px); }
-  .ms-outcomes dd { font-size: 10px; margin-top: 6px; }
-  .ms-outcomes-note { font-size: 9px; margin-top: 18px !important; }
   .ms-scene-status { bottom: 16px; left: 24px; font-size: 10px; padding: 9px 11px; }
   .ms-stage-play { bottom: 18px; font-size: 11px !important; padding: 12px 14px; }
   .ms-presentation-switch { margin-bottom: 12px; }
@@ -188,4 +170,36 @@
 
 @media (prefers-reduced-motion: reduce) {
   .ms-study-tabs > button, .ms-poster, .ms-story-beats li { transition: none; }
+}
+
+/* Keep project films on the same typographic grid as the studio homepage. */
+@font-face { font-family: BerixDisplay; src: url('/assets/space-grotesk.woff2'); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: BerixText; src: url('/assets/inter.woff2'); font-weight: 100 900; font-display: swap; }
+.berix-site.ms-page {
+  --b-canvas: #ebe8df;
+  --b-stone: #f6f4ee;
+  --b-ink: #1b1f24;
+  --b-muted: #50534c;
+  --b-olive: #464e38;
+  --b-cherry: #875323;
+  --b-line: #1b1f2436;
+  --b-gutter: min(5.85vw, 100px);
+  font-family: BerixText, Arial, sans-serif;
+}
+.ms-page .berix-wordmark { display: flex; align-items: center; gap: 10px; font: 700 17px/.97 BerixDisplay, sans-serif; letter-spacing: .065em; text-transform: uppercase; }
+.ms-page .berix-wordmark img { width: 36px; height: 40px; flex: none; }
+.ms-page :is(h1,h2,h3,.ms-study-tabs strong) { font-family: BerixDisplay, Arial, sans-serif; font-weight: 600; }
+.ms-page .ms-study-tabs button { justify-content: center; text-align: center; min-height: 66px; }
+.ms-page .ms-study-tabs strong { min-height: 0; }
+.ms-page .ms-study-tabs button[aria-selected='true'] { background: var(--b-olive); color: var(--b-canvas); }
+.ms-page .ms-project-meta { font-size: 15px; }
+.ms-study-heading h2 { text-wrap: balance; }
+@media(max-width:650px) {
+ .ms-header > span { display:none; }
+ .ms-page .ms-study-tabs button { padding: 10px 3px; }
+ .ms-page .ms-study-tabs strong { font-size: clamp(13px, 3.6vw, 18px); }
+ .ms-page .berix-wordmark {font-size:14px;gap:6px}
+ .ms-page .ms-home-link {font-size:12px;gap:5px}
+ .ms-page .ms-header { gap:12px; }
+ .ms-page .ms-home-link svg {display:none}
 }

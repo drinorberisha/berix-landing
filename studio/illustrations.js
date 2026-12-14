@@ -45,10 +45,10 @@
   target.addEventListener('pointerleave',()=>{x=y=0;over=false});
   addEventListener('berixmotion',schedule);document.addEventListener('visibilitychange',schedule);
   new MutationObserver(schedule).observe(document.body,{subtree:true,attributeFilter:['open']});
-  allCanvases.push(schedule);fit()
+  allCanvases.push(schedule);fit();return schedule
  }
  function service(w,h,t,mx,my,hover,id){
-  const f=Math.min(h/182,w/244);
+  const f=Math.min(h/224,w/280);
   g.scale(f,f);
   const pitch=.44+.044*my;
   const yaw=PI*.25+.145*mx+.085*sin(t*.68+id);
@@ -76,7 +76,7 @@
   }
   if(id===0){
    // Service modules exchange pulses across the central bus.
-   const explode=hover*7+sin(t*1.5)*3;
+   const explode=hover*5+sin(t*1.5)*2+separation*30-10;
    for(let i of [-1,1]){
     for(let y of [-3,0,3]){
      stroke([p(-132,y+i*18,1),p(132,y+i*18,1)],olive,.85,.47);
@@ -94,7 +94,7 @@
    block(0,0,25+explode,33,33,16,true);
    for(let k=0;k<4;k++)stroke([p(-10+k*6,-10,41+explode),p(-10+k*6,10,41+explode)],'#875720',.9,.77)
   }else if(id===1){
-   const dist=29+5*sin(t*1.25)+hover*7;
+   const dist=12+separation*40+3*sin(t*1.25)+hover*4;
    for(let i of [-1,1])for(let j of [-1,1])stroke([p(i*38,j*38,-54),p(i*38,j*38,54)],olive,.82,.59);
    for(let layer=-1;layer<=1;layer++){
     let z=layer*dist-5;
@@ -107,10 +107,10 @@
     for(let n=0;n<4;n++)dot(...p(39-n*5,46.5,z+3.5),1.05,col);
    }
   }else{
-   let pts=[];
+   let pts=[];const kLimit=34+separation*30;
    for(let i=0;i<34;i++){
     const y=(i+.5)*2/34-1,r=sqrt(1-y*y),a=i*2.39996+t*.28+mx*.7;
-    const k=59+sin(t*1.63+i*2)*3+hover*11;
+    const k=39+separation*38+sin(t*1.63+i*2)*3+hover*6;
     pts.push([r*cos(a)*k,y*k,r*sin(a)*k])
    }
    const proj=n=>[n[0],n[1]+n[2]*my*.15];
@@ -118,7 +118,7 @@
    for(let [i,a] of pts.entries()){
     for(let b of pts.slice(i+1)){
      const len=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
-     if(len<49+hover*8)stroke([proj(a),proj(b)],olive,.96,.35+.34*a[2]/70)
+     if(len<kLimit+hover*6)stroke([proj(a),proj(b)],olive,.96,.35+.34*a[2]/70)
     }
     if(i%4===0){
      stroke([proj(a),[0,0]],amber,1,.62);
@@ -129,10 +129,31 @@
    for(const a of pts)dot(...proj(a),a[2]/48+2.1,olive)
   }
  }
- all('.services article').forEach((a,i)=>{
-  const el=document.createElement('canvas');el.className='service-art';el.setAttribute('aria-hidden','true');
-  a.querySelector('.mark').after(el);run(el,(...args)=>service(...args,i))
+ // Use the existing projection, lighting and timebase for the three compositions.
+ const drawing=$('#service-art'),control=$('#separation');
+ let active=Math.max(0,all('.disciplines details').findIndex(d=>d.open)),previous=active,changedAt=-1000;
+ let separation=control.valueAsNumber/100;
+ const renderService=run(drawing,(w,h,t,mx,my,over)=>{
+  const progress=reduce()?1:clamp((performance.now()-changedAt)/660);
+  const pivot=progress<.4;
+  const amount=pivot?progress/.4:1-(progress-.4)/.6;
+  const ease=amount*amount*(3-2*amount);
+  g.save();
+  g.rotate(ease*(pivot?1:-1)*.25);
+  g.scale(1-ease*.92,1-ease*.92);
+  service(w,h,t,mx,my,over,pivot?previous:active);
+  g.restore();
  });
+ control.addEventListener('input',()=>{
+  separation=control.valueAsNumber/100;
+  renderService?.();
+ });
+ addEventListener('berixservice',e=>{
+  if(active===e.detail)return;
+  previous=active;active=e.detail;changedAt=performance.now();
+  renderService?.();
+ });
+
  const dots=[];
  function xyz(lon,lat){return [sin(lon)*cos(lat),sin(lat),cos(lon)*cos(lat)]}
  const rad=PI/180;

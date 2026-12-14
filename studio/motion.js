@@ -20,7 +20,7 @@ pref.addEventListener('change',()=>{override=null;preference()});
 preference();
 const film=$('#film'),movie=$('#film video');
 $('#play-film').onclick=()=>{
- if(!movie.getAttribute('src'))movie.src='assets/studio.mp4';
+ if(!movie.getAttribute('src'))movie.src='assets/studio.mp4?v=studio2';
  film.showModal();movie.currentTime=0;movie.play().catch(()=>{})
 };
 film.addEventListener('close',()=>{movie.pause();movie.currentTime=0});
@@ -170,30 +170,37 @@ function scrollFrame(){
 }
 function queue(){if(!queued){queued=true;requestAnimationFrame(scrollFrame)}}
 addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue);addEventListener('berixmotion',queue);queue();
-const seen=new IntersectionObserver(entries=>{
- for(const e of entries)if(e.isIntersecting){
-  e.target.classList.add('entered');seen.unobserve(e.target)
- }
-},{rootMargin:'0px 0px -4% 0px'});
-all('.sectionhead, .services article, .portfolio, #property, .studio>div, #contact .wrap').forEach((el,i)=>{
- el.classList.add('enter');if(el.closest('.services')&&!small.matches)el.style.setProperty('--delay',Array.from(el.parentElement.children).indexOf(el)*90+'ms');seen.observe(el)
-});
-const counts=new IntersectionObserver(entries=>{
- for(const {target:b,isIntersecting} of entries)if(isIntersecting){
-  const start=performance.now(),n=Number(b.dataset.counter);
-  const draw=now=>{
-   const t=frozen?1:clamp((now-start)/1260);
-   b.firstChild.nodeValue=Math.round((1-(1-t)**4)*n)+b.dataset.unit+' ';
-   if(t<1)requestAnimationFrame(draw);
-  };
-  requestAnimationFrame(draw);counts.unobserve(b)
- }
-});
-all('[data-counter]').forEach(b=>counts.observe(b));
-let current=0;
+// The open service is also the subject of the interactive drawing.
+const disciplines=all('.disciplines details');
+function focusService(panel){
+ disciplines.forEach(item=>{item.open=item===panel});
+ window.dispatchEvent(new CustomEvent('berixservice',{detail:disciplines.indexOf(panel)}));
+}
+function serviceRoute(){
+ const panel=disciplines.find(item=>location.hash==='#'+item.id);
+ if(!panel)return;
+ focusService(panel);
+ // Deep links should include the drawing, even if its panel was previously closed.
+ requestAnimationFrame(()=>$('#services').scrollIntoView({block:'start',behavior:'instant'}));
+}
+for(const panel of disciplines){
+ panel.querySelector('summary').addEventListener('click',event=>{
+  event.preventDefault();
+  if(panel.open){panel.open=false;return}
+  focusService(panel);
+  if(disciplines.some(item=>location.hash==='#'+item.id))
+   history.replaceState(null,'','#'+panel.id);
+  if($('#services').getBoundingClientRect().top < -innerHeight*.32)
+   $('#services').scrollIntoView({block:'start',behavior:frozen?'instant':'smooth'});
+ });
+}
+addEventListener('hashchange',serviceRoute);
+serviceRoute();
+
+
 const cases=all('.cases details');
 function activate(i){
- current=i;
+
  cases.forEach((d,k)=>d.open=i===k);
  window.dispatchEvent(new CustomEvent('berixcase',{detail:i}))
 }
